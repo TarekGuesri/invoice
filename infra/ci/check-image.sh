@@ -33,11 +33,16 @@ fail() {
 	exit 1
 }
 
+# Storage is only called per request, so placeholder credentials are enough.
 docker run -d --name "$API" --network host "${env_args[@]}" \
 	-e PORT="$PORT" \
 	-e JWT_ACCESS_SECRET=image-check-secret-not-used-anywhere-else \
+	-e S3_ENDPOINT=http://localhost:9000 \
+	-e S3_BUCKET=invoice \
+	-e S3_ACCESS_KEY_ID=unused \
+	-e S3_SECRET_ACCESS_KEY=unused \
 	"$IMAGE" > /dev/null
-# The worker gets no JWT secret, as in production.
+# The worker gets no JWT secret or storage credentials, as in production.
 docker run -d --name "$WORKER" --network host "${env_args[@]}" \
 	"$IMAGE" node dist/worker.js > /dev/null
 

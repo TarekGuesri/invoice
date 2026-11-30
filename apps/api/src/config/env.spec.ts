@@ -57,6 +57,10 @@ describe('validateApiEnv', () => {
 	const validApiEnv = {
 		...validEnv,
 		JWT_ACCESS_SECRET: 'a'.repeat(32),
+		S3_ENDPOINT: 'http://localhost:9000',
+		S3_BUCKET: 'invoice',
+		S3_ACCESS_KEY_ID: 'minio',
+		S3_SECRET_ACCESS_KEY: 'minio123',
 	}
 
 	it('defaults the token lifetimes to 15 minutes and 7 days', () => {
@@ -85,8 +89,32 @@ describe('validateApiEnv', () => {
 
 	it('rejects a short JWT secret', () => {
 		expect(() =>
-			validateApiEnv({ ...validEnv, JWT_ACCESS_SECRET: 'change-me' })
+			validateApiEnv({ ...validApiEnv, JWT_ACCESS_SECRET: 'change-me' })
 		).toThrow(/JWT_ACCESS_SECRET/)
+	})
+
+	it('defaults storage and quota settings', () => {
+		const env = validateApiEnv(validApiEnv)
+
+		expect(env.S3_REGION).toBe('auto')
+		expect(env.S3_FORCE_PATH_STYLE).toBe(false)
+		expect(env.QUOTA_USER_DAILY).toBe(30)
+		expect(env.QUOTA_DEMO_DAILY).toBe(5)
+		expect(env.MAX_UPLOAD_MB).toBe(10)
+	})
+
+	it('parses S3_FORCE_PATH_STYLE as a boolean string', () => {
+		expect(
+			validateApiEnv({ ...validApiEnv, S3_FORCE_PATH_STYLE: 'true' })
+				.S3_FORCE_PATH_STYLE
+		).toBe(true)
+		expect(
+			validateApiEnv({ ...validApiEnv, S3_FORCE_PATH_STYLE: 'false' })
+				.S3_FORCE_PATH_STYLE
+		).toBe(false)
+		expect(() =>
+			validateApiEnv({ ...validApiEnv, S3_FORCE_PATH_STYLE: 'yes' })
+		).toThrow(/S3_FORCE_PATH_STYLE/)
 	})
 
 	it('is not required by the worker', () => {

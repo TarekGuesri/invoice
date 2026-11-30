@@ -13,8 +13,10 @@ import type { ApiEnv } from './config/env'
 import { DEFAULT_THROTTLE } from './modules/auth/auth.constants'
 import { AuthModule } from './modules/auth/auth.module'
 import { JwtAuthGuard } from './modules/auth/jwt-auth.guard'
+import { DocumentsModule } from './modules/documents/documents.module'
 import { HealthModule } from './modules/health/health.module'
 import { PrismaModule } from './modules/prisma/prisma.module'
+import { QueueModule } from './modules/queue/queue.module'
 import { RedisModule } from './modules/redis/redis.module'
 
 @Module({
@@ -33,8 +35,10 @@ import { RedisModule } from './modules/redis/redis.module'
 		}),
 		PrismaModule,
 		RedisModule,
+		QueueModule,
 		HealthModule,
 		AuthModule,
+		DocumentsModule,
 	],
 	providers: [
 		// Global guards run in this order.

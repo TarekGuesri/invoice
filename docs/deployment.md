@@ -9,7 +9,7 @@ Production runs entirely on free tiers. This document is the one-time provisioni
 | Worker          | Compute Engine e2-micro (`invoice-worker`) | `us-east1-b`                                  |
 | Postgres        | Neon                                       | AWS Frankfurt                                 |
 | Redis           | Redis Cloud (free)                         | EU                                            |
-| Storage         | Cloudflare R2                              | needed from Milestone 2                       |
+| Storage         | Cloudflare R2                              | EU jurisdiction                               |
 | Images          | Artifact Registry + GHCR                   | `europe-west1` / `ghcr.io`                    |
 
 ## How a deploy works
@@ -207,6 +207,24 @@ Preview deployments live on `*.vercel.app`. They can show the landing page, but 
 ### 10. Sentry (optional)
 
 Create a Node project and set `SENTRY_DSN` on the Cloud Run service and in `/opt/invoice/worker.env`. Without it, Sentry stays off.
+
+### 11. Cloudflare R2 (object storage)
+
+Uploaded documents live in R2. Browsers upload and download them with presigned URLs, so files never pass through the API.
+
+1. R2 → **Create bucket**, name `invoice`, location **Specify jurisdiction → European Union**.
+2. Bucket → Settings → **CORS policy**: paste [`infra/r2/cors.json`](../infra/r2/cors.json). It allows `PUT` and `GET` from the web origin only. Without it, uploads fail in the browser with a CORS error.
+3. R2 → **Manage API tokens** → Create an **Account API token** with **Object Read & Write**, limited to the `invoice` bucket. Copy the access key ID and secret (shown once).
+4. Set the storage variables on Cloud Run **before** merging code that needs them (the worker reads files from Milestone 2's extraction step on, then `/opt/invoice/worker.env` needs them too):
+
+```bash
+gcloud run services update invoice-api --region="$REGION" --update-env-vars \
+S3_ENDPOINT=https://<account-id>.eu.r2.cloudflarestorage.com,\
+S3_REGION=auto,S3_BUCKET=invoice,S3_FORCE_PATH_STYLE=false,\
+S3_ACCESS_KEY_ID=<key id>,S3_SECRET_ACCESS_KEY=<secret>
+```
+
+EU-jurisdiction buckets use the `.eu.` endpoint shown on the bucket's settings page; the plain endpoint answers "bucket not found". The free tier covers 10 GB of storage and a million writes a month.
 
 ## Verifying production
 
