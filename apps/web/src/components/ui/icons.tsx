@@ -60,3 +60,47 @@ export function ArrowRightIcon(props: IconProps) {
 		</Icon>
 	)
 }
+
+export function UploadIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d='M12 16V4M7 9l5-5 5 5' />
+			<path d='M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3' />
+		</Icon>
+	)
+}
+
+export function FileIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z' />
+			<path d='M14 3v5h5M9 13h6M9 17h4' />
+		</Icon>
+	)
+}
+
+export function ClockIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<circle cx='12' cy='12' r='9' />
+			<path d='M12 7v5l3 2' />
+		</Icon>
+	)
+}
+
+export function CheckIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d='m5 12.5 4.5 4.5L19 7.5' />
+		</Icon>
+	)
+}
+
+export function AlertIcon(props: IconProps) {
+	return (
+		<Icon {...props}>
+			<path d='M12 3 2.5 20h19Z' />
+			<path d='M12 10v4M12 17.5v.01' />
+		</Icon>
+	)
+}

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { UsageSchema } from './documents'
+
 export const PASSWORD_MIN_LENGTH = 10
 /** Caps the work argon2 does per request. */
 export const PASSWORD_MAX_LENGTH = 128
@@ -46,6 +48,8 @@ export const AuthResponseSchema = z.object({
 
 export const MeResponseSchema = z.object({
 	user: UserSchema,
+	/** Today's uploads against the daily quota. */
+	usage: UsageSchema,
 })
 
 export type Role = z.infer<typeof RoleSchema>

@@ -13,6 +13,22 @@ enum Role {
   DEMO
 }
 
+enum DocumentStatus {
+  UPLOADED
+  QUEUED
+  PROCESSING
+  RATE_LIMITED
+  NEEDS_REVIEW
+  DONE
+  FAILED
+}
+
+enum DocumentType {
+  RECEIPT
+  INVOICE
+  OTHER
+}
+
 model User {
   id            String         @id @default(cuid())
   /// Stored lowercased and trimmed, so lookups are case-insensitive.
@@ -21,6 +37,8 @@ model User {
   role          Role           @default(USER)
   createdAt     DateTime       @default(now())
   refreshTokens RefreshToken[]
+  documents     Document[]
+  usageCounters UsageCounter[]
 }
 
 /// Opaque refresh tokens. Only the SHA-256 hash is stored; each refresh
@@ -35,4 +53,71 @@ model RefreshToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+/// An uploaded file. The row is created with the upload intent (status
+/// `UPLOADED`), before the file reaches storage; confirming the upload moves
+/// it to `QUEUED`.
+model Document {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalName  String
+  mimeType      String
+  sizeBytes     Int
+  /// Hex SHA-256 computed by the client; dedup key per user.
+  sha256        String
+  storageKey    String         @unique
+  status        DocumentStatus @default(UPLOADED)
+  failureReason String?
+  attempts      Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  extraction    Extraction?
+
+  @@unique([userId, sha256])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+/// What the model read from a document. Money is stored in minor units of
+/// `currency` (cents for EUR, yen for JPY, fils for KWD).
+model Extraction {
+  id             String       @id @default(cuid())
+  documentId     String       @unique
+  document       Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  type           DocumentType
+  vendorName     String?
+  vendorVatId    String?
+  invoiceNumber  String?
+  issueDate      DateTime?    @db.Date
+  /// ISO 4217; null when the document doesn't show one (needs review).
+  currency       String?
+  netCents       Int?
+  vatCents       Int?
+  grossCents     Int?
+  /// Percent, e.g. 20.00 or 8.875.
+  vatRate        Decimal?     @db.Decimal(6, 3)
+  category       String?
+  /// [{ description, quantity, unitPriceCents, totalCents }]
+  lineItems      Json?
+  /// { [field]: number between 0 and 1 }
+  confidence     Json
+  /// The validated model output, kept for audit and debugging.
+  rawModelOutput Json
+  modelName      String
+  reviewedAt     DateTime?
+  userEdited     Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+/// Uploads per user per UTC day, for the daily quota.
+model UsageCounter {
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day     DateTime @db.Date
+  uploads Int      @default(0)
+
+  @@id([userId, day])
 }

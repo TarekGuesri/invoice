@@ -43,3 +43,6 @@ npm-debug.log*
 # Production env files for infra/
 infra/**/api.env.yaml
 infra/**/worker.env
+
+# Local sample receipts and invoices for manual testing (samples/generate.py)
+/samples/

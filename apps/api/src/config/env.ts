@@ -40,13 +40,35 @@ export const envSchema = z.object({
 	SENTRY_DSN: optional(z.url()),
 })
 
-/** The worker never handles auth, so it doesn't get the JWT secret. */
+/** `true`/`false` strings (z.coerce.boolean() treats "false" as true). */
+const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true')
+
+/** S3-compatible object storage: MinIO locally, Cloudflare R2 in production. */
+const storageEnv = {
+	S3_ENDPOINT: z.url(),
+	S3_REGION: z.string().min(1).default('auto'),
+	S3_BUCKET: z.string().min(1),
+	S3_ACCESS_KEY_ID: z.string().min(1),
+	S3_SECRET_ACCESS_KEY: z.string().min(1),
+	/** MinIO needs path-style URLs; R2 accepts both. */
+	S3_FORCE_PATH_STYLE: booleanString.default(false),
+}
+
+/**
+ * The worker never handles auth or uploads, so it doesn't get the JWT
+ * secret or (until it reads files) the storage credentials.
+ */
 export const apiEnvSchema = envSchema.extend({
 	JWT_ACCESS_SECRET: z
 		.string()
 		.min(32, 'Use at least 32 characters (e.g. `openssl rand -base64 48`)'),
 	JWT_ACCESS_TTL: durationSeconds.default(15 * 60),
 	JWT_REFRESH_TTL: durationSeconds.default(7 * 86_400),
+	...storageEnv,
+	/** Uploads per user per UTC day. */
+	QUOTA_USER_DAILY: z.coerce.number().int().nonnegative().default(30),
+	QUOTA_DEMO_DAILY: z.coerce.number().int().nonnegative().default(5),
+	MAX_UPLOAD_MB: z.coerce.number().int().positive().max(100).default(10),
 })
 
 export type Env = z.infer<typeof envSchema>
