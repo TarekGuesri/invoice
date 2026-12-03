@@ -12,7 +12,7 @@
 		"clean": "rm -rf node_modules .next .turbo"
 	},
 	"dependencies": {
-		"@hookform/resolvers": "^7.0.9",
+		"@hookform/resolvers": "^7.0.10",
 		"@repo/shared": "workspace:*",
 		"@tanstack/react-query": "^5.108.4",
 		"next": "^16.4.6",
@@ -26,7 +26,7 @@
 		"@repo/typescript-config": "workspace:*",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@types/node": "^24.19.2",
-		"@types/react": "^19.3.1",
+		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"eslint": "^9.39.5",
