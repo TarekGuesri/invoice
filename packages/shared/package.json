@@ -34,7 +34,7 @@
 		"@repo/eslint-config": "workspace:*",
 		"@repo/typescript-config": "workspace:*",
 		"bunchee": "^7.1.0",
-		"eslint": "^9.39.5",
+		"eslint": "^10.16.0",
 		"typescript": "~6.0.3"
 	}
 }
