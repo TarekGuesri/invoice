@@ -33,7 +33,7 @@
 	"devDependencies": {
 		"@repo/eslint-config": "workspace:*",
 		"@repo/typescript-config": "workspace:*",
-		"bunchee": "^7.1.0",
+		"bunchee": "^7.1.1",
 		"eslint": "^9.39.5",
 		"typescript": "~6.0.3"
 	}
